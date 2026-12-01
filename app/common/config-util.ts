@@ -27,6 +27,11 @@ export function getConfigItem<Key extends keyof Config>(
   key: Key,
   defaultValue: Config[Key],
 ): z.output<ConfigSchemata[Key]> {
+  const enterpriseValue = EnterpriseUtil.findConfigItem(key);
+  if (enterpriseValue !== undefined) {
+    return enterpriseValue;
+  }
+
   try {
     database.reload();
   } catch (error: unknown) {
