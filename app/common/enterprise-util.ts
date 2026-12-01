@@ -19,8 +19,9 @@ const logger = new Logger({
   file: "enterprise-util.log",
 });
 
-let enterpriseSettings: Partial<EnterpriseConfig>;
-let configFile: boolean;
+let enterpriseSettings: Partial<EnterpriseConfig> = {};
+let configFile = false;
+let errorShown = false;
 
 reloadDatabase();
 
@@ -32,23 +33,32 @@ function reloadDatabase(): void {
 
   enterpriseFile = path.resolve(enterpriseFile);
   if (fs.existsSync(enterpriseFile)) {
-    configFile = true;
     try {
       const file = fs.readFileSync(enterpriseFile, "utf8");
       const data: unknown = JSON.parse(file);
       enterpriseSettings = exactPartial(
         z.object(enterpriseConfigSchemata),
       ).parse(data);
+      configFile = true;
+      errorShown = false;
     } catch (error: unknown) {
-      dialog.showErrorBox(
-        "Error loading global_config",
-        "We encountered an error while reading global_config.json, please make sure the file contains valid JSON.",
-      );
+      configFile = false;
+      enterpriseSettings = {};
+      if (!errorShown) {
+        errorShown = true;
+        dialog.showErrorBox(
+          "Error loading global_config",
+          "We encountered an error while reading global_config.json, please make sure the file contains valid JSON.",
+        );
+      }
+
       logger.log("Error while JSON parsing global_config.json: ");
       logger.log(error);
     }
   } else {
     configFile = false;
+    enterpriseSettings = {};
+    errorShown = false;
   }
 }
 
@@ -56,32 +66,29 @@ export function hasConfigFile(): boolean {
   return configFile;
 }
 
+export function findConfigItem<Key extends keyof EnterpriseConfig>(
+  key: Key,
+): EnterpriseConfig[Key] | undefined {
+  reloadDatabase();
+  return configFile ? enterpriseSettings[key] : undefined;
+}
+
 export function getConfigItem<Key extends keyof EnterpriseConfig>(
   key: Key,
   defaultValue: EnterpriseConfig[Key],
 ): EnterpriseConfig[Key] {
-  reloadDatabase();
-  if (!configFile) {
-    return defaultValue;
-  }
-
-  const value = enterpriseSettings[key];
+  const value = findConfigItem(key);
   return value === undefined ? defaultValue : value;
 }
 
 export function configItemExists(key: keyof EnterpriseConfig): boolean {
-  reloadDatabase();
-  return configFile ? enterpriseSettings[key] !== undefined : false;
+  return findConfigItem(key) !== undefined;
 }
 
 export function isPresetOrg(url: string): boolean {
-  if (!configFile || !configItemExists("presetOrganizations")) {
+  const presetOrgs = findConfigItem("presetOrganizations");
+  if (presetOrgs === undefined) {
     return false;
-  }
-
-  const presetOrgs = enterpriseSettings.presetOrganizations;
-  if (!Array.isArray(presetOrgs)) {
-    throw new TypeError("Expected array for presetOrgs");
   }
 
   for (const org of presetOrgs) {
