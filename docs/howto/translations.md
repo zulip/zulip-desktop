@@ -19,9 +19,9 @@ which we do when someone expresses interest in contributing them.
 
 The locales for supported languages are stored in `public/translations/supported-locales.json`
 
-So, when a new language is added, update the `supported-locales` module.
+So, when a new language is added, update `public/translations/supported-locales.json`.
 
 ### Updating the languages offered in the UI
 
-The `supported-locales.json` module is also responsible for the language dropsdown ont he settings page.
-Maintainers/contributors only need to add the locale to the new language which would result in addition of it to the dropdown automatically.
+`public/translations/supported-locales.json` is also responsible for the language dropdown on the settings page.
+Maintainers/contributors only need to add the new language locale there, which will add it to the dropdown automatically.
