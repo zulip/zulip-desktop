@@ -17,6 +17,7 @@ export default class ServerTab extends Tab {
   $name: Element;
   $icon: HTMLImageElement;
   $badge: Element;
+  $shortcut: Element;
 
   constructor({webview, ...properties}: ServerTabProperties) {
     super(properties);
@@ -28,6 +29,7 @@ export default class ServerTab extends Tab {
     this.$name = this.$el.querySelector(".server-tooltip")!;
     this.$icon = this.$el.querySelector(".server-icons")!;
     this.$badge = this.$el.querySelector(".server-tab-badge")!;
+    this.$shortcut = this.$el.querySelector(".server-tab-shortcut")!;
   }
 
   override async activate(): Promise<void> {
@@ -53,7 +55,11 @@ export default class ServerTab extends Tab {
         </div>
         <div class="server-tab-badge"></div>
         <div class="server-tab">
-          <img class="server-icons" src="${this.properties.icon}" />
+          <img
+            class="server-icons"
+            draggable="false"
+            src="${this.properties.icon}"
+          />
         </div>
         <div class="server-tab-shortcut">${this.generateShortcutText()}</div>
       </div>
@@ -75,19 +81,32 @@ export default class ServerTab extends Tab {
     this.$badge.classList.toggle("active", count > 0);
   }
 
+  // Update the tab's 0-based order index and refresh its shortcut label.
+  setIndex(index: number): void {
+    this.properties.index = index;
+    this.$shortcut.textContent = formatShortcutText(index);
+  }
+
   generateShortcutText(): string {
     // Only provide shortcuts for server [0..9]
     if (this.properties.index >= 9) {
       return "";
     }
 
-    const shownIndex = this.properties.index + 1;
-
     // Array index == Shown index - 1
-    ipcRenderer.send("switch-server-tab", shownIndex - 1);
+    ipcRenderer.send("switch-server-tab", this.properties.index);
 
-    return process.platform === "darwin"
-      ? `⌘${shownIndex}`
-      : `Ctrl+${shownIndex}`;
+    return formatShortcutText(this.properties.index);
   }
+}
+
+function formatShortcutText(index: number): string {
+  if (index >= 9) {
+    return "";
+  }
+
+  const shownIndex = index + 1;
+  return process.platform === "darwin"
+    ? `⌘${shownIndex}`
+    : `Ctrl+${shownIndex}`;
 }

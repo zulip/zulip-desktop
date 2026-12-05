@@ -19,6 +19,7 @@ import * as LinkUtil from "../../common/link-util.ts";
 import Logger from "../../common/logger-util.ts";
 import * as Messages from "../../common/messages.ts";
 import {bundlePath, bundleUrl} from "../../common/paths.ts";
+import {remapActiveIndex, reorderList} from "../../common/reorder-util.ts";
 import {dataCollection} from "../../common/sentry-util.ts";
 import {t} from "../../common/translation-util.ts";
 import type {
@@ -31,6 +32,7 @@ import defaultIcon from "../img/icon.png";
 
 import FunctionalTab from "./components/functional-tab.ts";
 import ServerTab from "./components/server-tab.ts";
+import {initTabDragAndDrop} from "./components/tab-drag.ts";
 import WebView from "./components/webview.ts";
 import {AboutView} from "./pages/about.ts";
 import {PreferenceView} from "./pages/preference/preference.ts";
@@ -90,6 +92,7 @@ export class ServerManagerView {
   tabIndex: number;
   presetOrgs: string[];
   preferenceView?: PreferenceView | undefined;
+  isDraggingTab: boolean;
   constructor() {
     this.$addServerButton = document.querySelector("#add-tab")!;
     this.$tabsContainer = document.querySelector("#tabs-container")!;
@@ -128,6 +131,7 @@ export class ServerManagerView {
     this.presetOrgs = [];
     this.functionalTabs = new Map();
     this.tabIndex = 0;
+    this.isDraggingTab = false;
   }
 
   async init(): Promise<void> {
@@ -327,7 +331,7 @@ export class ServerManagerView {
         (async () => {
           const serverConfig = await DomainUtil.updateSavedServer(
             server.url,
-            i,
+            tab.properties.index,
           );
           tab.setLabel(serverConfig.alias);
           tab.setIcon(DomainUtil.iconAsUrl(serverConfig.icon));
@@ -371,18 +375,22 @@ export class ServerManagerView {
 
   initServer(server: ServerConfig, index: number): ServerTab {
     const tabIndex = this.getTabIndex();
-    const tab = new ServerTab({
+    const tab: ServerTab = new ServerTab({
       role: "server",
       icon: DomainUtil.iconAsUrl(server.icon),
       label: server.alias,
       $root: this.$tabsContainer,
       onClick: () => {
-        void this.activateLastTab(index);
+        void this.activateLastTab(tab.properties.index);
       },
       index,
       tabIndex,
-      onHover: this.onHover.bind(this, index),
-      onHoverOut: this.onHoverOut.bind(this, index),
+      onHover: () => {
+        this.onHover(tab.properties.index);
+      },
+      onHoverOut: () => {
+        this.onHoverOut(tab.properties.index);
+      },
       webview: WebView.create({
         $root: this.$webviewsContainer,
         rootWebContents,
@@ -394,7 +402,7 @@ export class ServerManagerView {
           origin === server.url &&
           permission === "notifications" &&
           ConfigUtil.getConfigItem("showNotification", true),
-        isActive: () => index === this.activeTabIndex,
+        isActive: () => tab.properties.index === this.activeTabIndex,
         switchLoading: (loading: boolean, url: string) => {
           (async () => {
             if (loading) {
@@ -411,7 +419,7 @@ export class ServerManagerView {
           })();
         },
         onNetworkError: () => {
-          void this.openNetworkTroubleshooting(index);
+          void this.openNetworkTroubleshooting(tab.properties.index);
         },
         onTitleChange: () => {
           void this.updateBadge();
@@ -434,19 +442,35 @@ export class ServerManagerView {
   initServerActions(): void {
     const $serverImgs: NodeListOf<HTMLImageElement> =
       document.querySelectorAll(".server-icons");
-    for (const [index, $serverImg] of $serverImgs.entries()) {
-      this.addContextMenu($serverImg, index);
+    for (const $serverImg of $serverImgs) {
+      this.addContextMenu($serverImg);
       if ($serverImg.src === defaultIcon) {
-        this.displayInitialCharLogo($serverImg, index);
+        this.displayInitialCharLogo($serverImg);
       }
 
       $serverImg.addEventListener("error", () => {
-        this.displayInitialCharLogo($serverImg, index);
+        this.displayInitialCharLogo($serverImg);
       });
     }
   }
 
   initLeftSidebarEvents(): void {
+    initTabDragAndDrop({
+      $tabsContainer: this.$tabsContainer,
+      getServerTabs: () => this.getServerTabs(),
+      onDragStart: () => {
+        this.isDraggingTab = true;
+        document.body.classList.add("is-tab-dragging");
+        this.hideAllServerTooltips();
+      },
+      onDragEnd: () => {
+        this.isDraggingTab = false;
+        document.body.classList.remove("is-tab-dragging");
+      },
+      onReorder: (oldIndex, newIndex) => {
+        this.reorderServerTabs(oldIndex, newIndex);
+      },
+    });
     this.$dndButton.addEventListener("click", () => {
       const dndUtil = DNDUtil.toggle();
       ipcRenderer.send(
@@ -503,10 +527,9 @@ export class ServerManagerView {
     return tab instanceof ServerTab ? (await tab.webview).properties.url : "";
   }
 
-  displayInitialCharLogo($img: HTMLImageElement, index: number): void {
-    // The index parameter is needed because webview[data-tab-id] can
-    // increment beyond the size of the sidebar org array and throw an
-    // error
+  displayInitialCharLogo($img: HTMLImageElement): void {
+    // Look up webview via data-tab-id because tab-id increments independently
+    // of the sidebar org array index.
 
     const $altIcon = document.createElement("div");
     const $parent = $img.parentElement!;
@@ -528,7 +551,7 @@ export class ServerManagerView {
     $img.remove();
     $parent.append($altIcon);
 
-    this.addContextMenu($altIcon, index);
+    this.addContextMenu($altIcon);
   }
 
   sidebarHoverEvent(
@@ -553,6 +576,10 @@ export class ServerManagerView {
   }
 
   onHover(index: number): void {
+    if (this.isDraggingTab) {
+      return;
+    }
+
     assert(this.$serverIconTooltip[index] instanceof HTMLElement);
     // `this.$serverIconTooltip[index].textContent` already has realm name, so we are just
     // removing the style.
@@ -568,6 +595,103 @@ export class ServerManagerView {
   onHoverOut(index: number): void {
     assert(this.$serverIconTooltip[index] instanceof HTMLElement);
     this.$serverIconTooltip[index].style.display = "none";
+  }
+
+  hideAllServerTooltips(): void {
+    for (const $tooltip of this.$serverIconTooltip) {
+      if ($tooltip instanceof HTMLElement) {
+        $tooltip.style.display = "none";
+      }
+    }
+  }
+
+  getServerTabs(): ServerTab[] {
+    return this.tabs.filter(
+      (tab): tab is ServerTab => tab instanceof ServerTab,
+    );
+  }
+
+  findServerTabIndex($element: Element): number {
+    const $tab = $element.closest(".tab");
+    if ($tab === null) {
+      return -1;
+    }
+
+    return this.tabs.findIndex(
+      (tab) => tab instanceof ServerTab && tab.$el === $tab,
+    );
+  }
+
+  placeTabElementBefore(
+    $tabElement: Element,
+    $beforeElement: Element | null,
+  ): void {
+    if ($beforeElement === null) {
+      this.$tabsContainer.append($tabElement);
+    } else {
+      $beforeElement.before($tabElement);
+    }
+  }
+
+  // Persist and synchronize a dragged organization tab move from `oldIndex` to `newIndex`.
+  reorderServerTabs(oldIndex: number, newIndex: number): void {
+    const serverTabs = this.getServerTabs();
+    if (
+      oldIndex === newIndex ||
+      !Number.isSafeInteger(oldIndex) ||
+      !Number.isSafeInteger(newIndex) ||
+      oldIndex < 0 ||
+      oldIndex >= serverTabs.length ||
+      newIndex < 0 ||
+      newIndex >= serverTabs.length
+    ) {
+      return;
+    }
+
+    const movedTab = serverTabs[oldIndex];
+    if (movedTab === undefined) {
+      return;
+    }
+
+    try {
+      DomainUtil.reorderDomains(oldIndex, newIndex);
+    } catch (error: unknown) {
+      logger.error("Error while reordering organizations:", error);
+      const originalNextTab =
+        serverTabs[oldIndex + 1]?.$el ??
+        this.$tabsContainer.querySelector(".tab.functional-tab");
+      this.placeTabElementBefore(movedTab.$el, originalNextTab);
+      return;
+    }
+
+    const reorderedServerTabs = reorderList(serverTabs, oldIndex, newIndex);
+    for (const [newTabIndex, tab] of reorderedServerTabs.entries()) {
+      this.tabs[newTabIndex] = tab;
+      tab.setIndex(newTabIndex);
+    }
+
+    const expectedNextTab =
+      reorderedServerTabs[newIndex + 1]?.$el ??
+      this.$tabsContainer.querySelector(".tab.functional-tab");
+    if (movedTab.$el.nextElementSibling !== expectedNextTab) {
+      this.placeTabElementBefore(movedTab.$el, expectedNextTab);
+    }
+
+    this.activeTabIndex = remapActiveIndex(
+      this.activeTabIndex,
+      oldIndex,
+      newIndex,
+    );
+    const activeTab = this.tabs[this.activeTabIndex];
+    if (activeTab instanceof ServerTab) {
+      ipcRenderer.send("save-last-tab", this.activeTabIndex);
+    }
+
+    ipcRenderer.send("update-menu", {
+      tabs: this.tabsForIpc,
+      activeTabIndex: this.activeTabIndex,
+      enableMenu: activeTab?.properties.role === "server",
+    });
   }
 
   async openFunctionalTab(tabProperties: {
@@ -843,9 +967,14 @@ export class ServerManagerView {
     return !(url.endsWith("/login/") || webview.loading);
   }
 
-  addContextMenu($serverImg: HTMLElement, index: number): void {
+  addContextMenu($serverImg: HTMLElement): void {
     $serverImg.addEventListener("contextmenu", (event) => {
       event.preventDefault();
+      const index = this.findServerTabIndex($serverImg);
+      if (index === -1) {
+        return;
+      }
+
       (async () => {
         const template = [
           {
