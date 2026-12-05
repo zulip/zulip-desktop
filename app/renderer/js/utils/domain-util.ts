@@ -10,6 +10,7 @@ import {z} from "zod";
 import * as EnterpriseUtil from "../../../common/enterprise-util.ts";
 import Logger from "../../../common/logger-util.ts";
 import * as Messages from "../../../common/messages.ts";
+import {reorderList} from "../../../common/reorder-util.ts";
 import {t} from "../../../common/translation-util.ts";
 import type {ServerConfig} from "../../../common/types.ts";
 import defaultIcon from "../../img/icon.png";
@@ -79,6 +80,19 @@ export function updateDomain(index: number, server: ServerConfig): void {
   reloadDatabase();
   serverConfigSchema.parse(server);
   database.push(`/domains[${index}]`, server, true);
+}
+
+// Move the organization at `oldIndex` to `newIndex` and persist in one write.
+export function reorderDomains(oldIndex: number, newIndex: number): void {
+  const domains = getDomains();
+  const reorderedDomains = reorderList(domains, oldIndex, newIndex);
+  if (oldIndex === newIndex) {
+    return;
+  }
+
+  serverConfigSchema.array().parse(reorderedDomains);
+  database.push("/domains", reorderedDomains, true);
+  reloadDatabase();
 }
 
 export async function addDomain(server: {
