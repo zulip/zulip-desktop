@@ -115,6 +115,7 @@
 	"On macOS, the OS spellchecker is used.": "On macOS, the OS spellchecker is used.",
 	"Opening {{{link}}}…": "Opening {{{link}}}…",
 	"Organization URL": "Organization URL",
+	"Organization name or URL": "Organization name or URL",
 	"Organizations": "Organizations",
 	"PAC script": "PAC script",
 	"Paste": "Paste",
@@ -188,7 +189,7 @@
 	"Zulip": "Zulip",
 	"Zulip Update": "Zulip Update",
 	"keyboard shortcuts": "keyboard shortcuts",
-	"your-organization.zulipchat.com or zulip.your-organization.com": "your-organization.zulipchat.com or zulip.your-organization.com",
+	"your-organization or zulip.your-organization.com": "your-organization or zulip.your-organization.com",
 	"{number, plural, one {# unread message} other {# unread messages}}": "{number, plural, one {# unread message} other {# unread messages}}",
 	"{number, plural, one {Could not add # organization} other {Could not add # organizations}}": "{number, plural, one {Could not add # organization} other {Could not add # organizations}}",
 	"{{{server}}} runs an outdated Zulip Server version {{{version}}}. It may not fully work in this app.": "{{{server}}} runs an outdated Zulip Server version {{{version}}}. It may not fully work in this app."

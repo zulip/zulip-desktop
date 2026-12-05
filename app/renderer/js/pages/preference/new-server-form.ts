@@ -18,13 +18,13 @@ export function initNewServerForm({
 }: NewServerFormProperties): void {
   const $newServerForm = generateNodeFromHtml(html`
     <div class="server-input-container">
-      <div class="title">${t.__("Organization URL")}</div>
+      <div class="title">${t.__("Organization name or URL")}</div>
       <div class="add-server-info-row">
         <input
           class="setting-input-value"
           autofocus
           placeholder="${t.__(
-            "your-organization.zulipchat.com or zulip.your-organization.com",
+            "your-organization or zulip.your-organization.com",
           )}"
         />
       </div>
