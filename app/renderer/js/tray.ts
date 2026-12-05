@@ -1,73 +1,56 @@
+import {bundleUrl} from "../../common/paths.ts";
+
 import type {ServerManagerView} from "./main.ts";
 import {ipcRenderer} from "./typed-ipc-renderer.ts";
 
-//  Default config for Icon we might make it OS specific if needed like the size
-const config = {
-  unreadCount: 0,
-  showUnreadCount: true,
-  unreadColor: "#000000",
-  readColor: "#000000",
-  unreadBackgroundColor: "#B9FEEA",
-  readBackgroundColor: "#B9FEEA",
-  size: 100,
-};
+const iconSize = 100;
 
-const renderCanvas = function (unreadCount: number): HTMLCanvasElement {
-  config.unreadCount = unreadCount;
+const trayLogo = new Image();
+trayLogo.src = new URL("resources/tray/traylinux.png", bundleUrl).href;
+const trayLogoReady = trayLogo.decode().catch(() => undefined);
 
-  const {size} = config;
-  const padding = size * 0.05;
-  const center = size / 2;
-  const hasCount = config.showUnreadCount && config.unreadCount > 0;
-  const color = config.unreadCount > 0 ? config.unreadColor : config.readColor;
-  const backgroundColor =
-    config.unreadCount > 0
-      ? config.unreadBackgroundColor
-      : config.readBackgroundColor;
+async function renderCanvas(unreadCount: number): Promise<HTMLCanvasElement> {
+  await trayLogoReady;
 
   const canvas = document.createElement("canvas");
-  canvas.width = size;
-  canvas.height = size;
+  canvas.width = iconSize;
+  canvas.height = iconSize;
   const context = canvas.getContext("2d")!;
 
-  // Circle
-  context.beginPath();
-  context.arc(center, center, size / 2 - padding, 0, 2 * Math.PI, false);
-  context.fillStyle = backgroundColor;
-  context.fill();
-  context.lineWidth = size / 20;
-  context.strokeStyle = backgroundColor;
-  context.stroke();
-  // Count or Icon
-  if (hasCount) {
-    context.fillStyle = color;
-    context.textAlign = "center";
-    if (config.unreadCount > 99) {
-      context.font = `${size * 0.4}px Helvetica`;
-      context.fillText("99+", center, center + size * 0.15);
-    } else if (config.unreadCount < 10) {
-      context.font = `${size * 0.5}px Helvetica`;
-      context.fillText(String(config.unreadCount), center, center + size * 0.2);
-    } else {
-      context.font = `${size * 0.5}px Helvetica`;
-      context.fillText(
-        String(config.unreadCount),
-        center,
-        center + size * 0.15,
-      );
-    }
+  if (trayLogo.naturalWidth > 0) {
+    context.drawImage(trayLogo, 0, 0, iconSize, iconSize);
   }
 
+  const count = unreadCount > 99 ? "99+" : String(unreadCount);
+  context.font = "bold 31px Helvetica, sans-serif";
+  const badgeWidth = Math.max(
+    44,
+    Math.ceil(context.measureText(count).width) + 16,
+  );
+  const badgeHeight = 43;
+  const badgeX = iconSize - badgeWidth;
+  const badgeY = iconSize - badgeHeight;
+
+  context.beginPath();
+  context.roundRect(badgeX, badgeY, badgeWidth, badgeHeight, badgeHeight / 2);
+  context.fillStyle = "#B9FEEA";
+  context.fill();
+  context.lineWidth = 3;
+  context.strokeStyle = "#ffffff";
+  context.stroke();
+  context.fillStyle = "#000000";
+  context.textAlign = "center";
+  context.textBaseline = "middle";
+  context.fillText(count, badgeX + badgeWidth / 2, badgeY + badgeHeight / 2);
+
   return canvas;
-};
+}
 
 export function initializeTray(serverManagerView: ServerManagerView) {
   ipcRenderer.on("render-tray-icon", (_event, unreadCount: number) => {
-    ipcRenderer.send(
-      "update-tray-icon",
-      unreadCount,
-      renderCanvas(unreadCount).toDataURL(),
-    );
+    void renderCanvas(unreadCount).then((canvas) => {
+      ipcRenderer.send("update-tray-icon", unreadCount, canvas.toDataURL());
+    });
   });
 
   ipcRenderer.on("toggle-tray", (_event, state: boolean) => {
