@@ -12,6 +12,7 @@ import Logger from "../../../common/logger-util.ts";
 import * as Messages from "../../../common/messages.ts";
 import {t} from "../../../common/translation-util.ts";
 import type {ServerConfig} from "../../../common/types.ts";
+import {formatServerUrl} from "../../../common/url-util.ts";
 import defaultIcon from "../../img/icon.png";
 import {ipcRenderer} from "../typed-ipc-renderer.ts";
 
@@ -199,13 +200,7 @@ function reloadDatabase(): void {
 }
 
 export function formatUrl(domain: string): string {
-  if (domain.startsWith("http://") || domain.startsWith("https://")) {
-    return domain;
-  }
-
-  return domain.startsWith("localhost:")
-    ? `http://${domain}`
-    : `https://${domain}`;
+  return formatServerUrl(domain);
 }
 
 export function getUnsupportedMessage(
