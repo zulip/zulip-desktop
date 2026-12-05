@@ -229,6 +229,9 @@ importers:
       '@types/semver':
         specifier: ^7.5.8
         version: 7.8.0
+      '@types/sortablejs':
+        specifier: ^1.15.9
+        version: 1.15.9
       '@types/yaireo__tagify':
         specifier: ^4.3.2
         version: 4.27.0
@@ -295,6 +298,9 @@ importers:
       semver:
         specifier: ^7.3.5
         version: 7.8.6
+      sortablejs:
+        specifier: ^1.15.7
+        version: 1.15.7
       stylelint:
         specifier: ^18.1.0
         version: 18.1.0
@@ -1329,6 +1335,9 @@ packages:
 
   '@types/semver@7.8.0':
     resolution: {integrity: sha512-1mAINjtQCXXeLkJ9ehXkwOcBpqtLxiVtKhpUf83DdRNdQKV0iXZpaHYqRr7nj+wvxuJzoAmAwXI+sCNMv1CzLQ==}
+
+  '@types/sortablejs@1.15.9':
+    resolution: {integrity: sha512-7HP+rZGE2p886PKV9c9OJzLBI6BBJu1O7lJGYnPyG3fS4/duUCcngkNCjsLwIMV+WMqANe3tt4irrXHSIe68OQ==}
 
   '@types/unist@3.0.3':
     resolution: {integrity: sha512-ko/gIFJRv177XgZsZcBwnqJN5x/Gien8qNOn0D5bQU/zAzVf9Zt3BlcUiLqhV9y4ARk0GbT3tnUiPNgnTXzc/Q==}
@@ -4031,6 +4040,9 @@ packages:
     resolution: {integrity: sha512-ZA6oR3T/pEyuqwMgAKT0/hAv8oAXckzbkmR0UkUosQ+Mc4RxGoJkRmwHgHufaenlyAgE1Mxgpdcrf75y6XcnDg==}
     engines: {node: '>=14.16'}
 
+  sortablejs@1.15.7:
+    resolution: {integrity: sha512-Kk8wLQPlS+yi1ZEf48a4+fzHa4yxjC30M/Sr2AnQu+f/MPwvvX9XjZ6OWejiz8crBsLwSq8GHqaxaET7u6ux0A==}
+
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
     engines: {node: '>=6.0.0'}
@@ -5496,6 +5508,8 @@ snapshots:
   '@types/sarif@2.1.7': {}
 
   '@types/semver@7.8.0': {}
+
+  '@types/sortablejs@1.15.9': {}
 
   '@types/unist@3.0.3': {}
 
@@ -8659,6 +8673,8 @@ snapshots:
       semver: 7.8.6
 
   slash@5.1.0: {}
+
+  sortablejs@1.15.7: {}
 
   source-map-js@1.2.4: {}
 
