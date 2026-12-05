@@ -72,6 +72,7 @@ body {
   display: flex;
   align-items: center;
   flex-direction: column;
+  -webkit-app-region: no-drag;
 }
 
 .material-icons {
@@ -153,6 +154,11 @@ body {
   color: rgb(108 133 146 / 100%);
 }
 
+.tab,
+.tab * {
+  -webkit-app-region: no-drag;
+}
+
 .tab {
   position: relative;
   margin: 2px 0;
@@ -161,10 +167,31 @@ body {
   flex-direction: column;
   align-items: center;
   width: 100%;
+  touch-action: none;
 }
 
 .tab:first-child {
   margin-top: 9px;
+}
+
+#tabs-container .tab {
+  transition: none;
+}
+
+.tab-drag-ghost {
+  opacity: 0.35;
+}
+
+.tab-drag-fallback {
+  z-index: 100;
+  cursor: grabbing;
+  transition: none !important;
+  opacity: 0.95;
+}
+
+.tab-drag-fallback .server-tab {
+  opacity: 1;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 35%);
 }
 
 .tab .server-icons {
@@ -291,6 +318,10 @@ body {
   display: flex;
   height: 100%;
   width: 100%;
+}
+
+body.is-tab-dragging #webviews-container {
+  pointer-events: none;
 }
 
 /* Pseudo element for loading indicator */
@@ -425,6 +456,12 @@ webview.focus {
   position: absolute;
   top: 10px;
   left: -5px;
+}
+
+.tab-drag-ghost .server-tooltip,
+.tab-drag-chosen .server-tooltip,
+.tab-drag-fallback .server-tooltip {
+  display: none !important;
 }
 
 #collapse-button {
