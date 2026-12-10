@@ -764,3 +764,47 @@ i.open-network-button {
   z-index: 9999;
   height: 0;
 }
+
+.new-server-url-field {
+  position: relative;
+  display: flex;
+  flex-grow: 1;
+  max-width: calc(450px + 2 * (13px + 2px));
+}
+
+/* Leave room for the suffix, so it stays in view when a long name makes
+   the text scroll. 8em is wider than ".zulipchat.com" in the input's font. */
+.setting-input-value.new-server-url-room-for-suffix {
+  padding-right: calc(13px + 8em);
+}
+
+.new-server-url-preview {
+  /* Covers the input's text area, inside its 2px border and 13px padding. */
+  position: absolute;
+  inset: 15px;
+  overflow: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+
+  /* The input doesn't inherit the page's font; it uses Chromium's default
+     font for form controls, so use that here too. */
+  /* stylelint-disable-next-line declaration-property-value-no-unknown, font-family-no-missing-generic-family-keyword */
+  font: -webkit-small-control;
+  font-size: 14px;
+  letter-spacing: normal;
+}
+
+.new-server-url-mirror,
+.new-server-url-suffix {
+  white-space: pre;
+}
+
+.new-server-url-mirror {
+  visibility: hidden;
+}
+
+.new-server-url-suffix {
+  display: inline-block;
+  min-width: 8em;
+  color: rgb(100 108 111 / 100%);
+}
