@@ -809,8 +809,9 @@ export class ServerManagerView {
       this.tabs.map(async (tab) => {
         if (tab instanceof ServerTab) {
           const count = (await tab.webview).badgeCount;
+          const hasMention = (await tab.webview).hasMention;
           messageCountAll += count;
-          tab.updateBadge(count);
+          tab.updateBadge(count, hasMention);
         }
       }),
     );
