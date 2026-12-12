@@ -808,9 +808,10 @@ export class ServerManagerView {
     await Promise.all(
       this.tabs.map(async (tab) => {
         if (tab instanceof ServerTab) {
-          const count = (await tab.webview).badgeCount;
+          const webview = await tab.webview;
+          const {badgeCount: count, hasMention} = webview;
           messageCountAll += count;
-          tab.updateBadge(count);
+          tab.updateBadge(count, hasMention);
         }
       }),
     );

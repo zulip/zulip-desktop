@@ -7,21 +7,32 @@ const config = {
   showUnreadCount: true,
   unreadColor: "#000000",
   readColor: "#000000",
+  mentionColor: "#ffffff",
   unreadBackgroundColor: "#B9FEEA",
   readBackgroundColor: "#B9FEEA",
+  mentionBackgroundColor: "#f44336",
   size: 100,
 };
 
-const renderCanvas = function (unreadCount: number): HTMLCanvasElement {
+const renderCanvas = function (
+  unreadCount: number,
+  hasMention = false,
+): HTMLCanvasElement {
   config.unreadCount = unreadCount;
 
   const {size} = config;
   const padding = size * 0.05;
   const center = size / 2;
   const hasCount = config.showUnreadCount && config.unreadCount > 0;
-  const color = config.unreadCount > 0 ? config.unreadColor : config.readColor;
-  const backgroundColor =
-    config.unreadCount > 0
+  const isMention = config.unreadCount > 0 && hasMention;
+  const color = isMention
+    ? config.mentionColor
+    : config.unreadCount > 0
+      ? config.unreadColor
+      : config.readColor;
+  const backgroundColor = isMention
+    ? config.mentionBackgroundColor
+    : config.unreadCount > 0
       ? config.unreadBackgroundColor
       : config.readBackgroundColor;
 
