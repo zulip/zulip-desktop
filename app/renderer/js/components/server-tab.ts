@@ -70,9 +70,10 @@ export default class ServerTab extends Tab {
     this.$icon.src = icon;
   }
 
-  updateBadge(count: number): void {
+  updateBadge(count: number, hasMention = false): void {
     this.$badge.textContent = count > 999 ? "1K+" : count.toString();
     this.$badge.classList.toggle("active", count > 0);
+    this.$badge.classList.toggle("mention", count > 0 && hasMention);
   }
 
   generateShortcutText(): string {

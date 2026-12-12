@@ -111,6 +111,7 @@ export default class WebView {
   private unsupportedDismissed = false;
 
   badgeCount = 0;
+  hasMention = false;
   loading = true;
 
   private constructor(
@@ -142,11 +143,11 @@ export default class WebView {
 
     webContents.on("page-title-updated", (_event, title) => {
       this.badgeCount = this.getBadgeCount(title);
-      this.properties.onTitleChange();
-    });
+      if (this.badgeCount === 0) {
+        this.hasMention = false;
+      }
 
-    this.$webview.addEventListener("did-navigate-in-page", () => {
-      this.canGoBackButton();
+      this.properties.onTitleChange();
     });
 
     this.$webview.addEventListener("did-navigate", () => {
@@ -156,6 +157,12 @@ export default class WebView {
     webContents.on("page-favicon-updated", (_event, favicons) => {
       // This returns a string of favicons URL. If there is a PM counts in unread messages then the URL would be like
       // https://chat.zulip.org/static/images/favicon/favicon-pms.png
+      const nextHasMention = Boolean(favicons[0]?.includes("favicon-pms"));
+      if (nextHasMention !== this.hasMention) {
+        this.hasMention = nextHasMention;
+        this.properties.onTitleChange();
+      }
+
       if (
         favicons[0] !== undefined &&
         favicons[0].indexOf("favicon-pms") > 0 &&

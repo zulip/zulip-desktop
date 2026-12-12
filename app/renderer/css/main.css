@@ -241,8 +241,9 @@ body {
   right: 0;
 }
 
-.tab .server-tab-badge {
-  display: none;
+.tab .server-tab-badge.mention {
+  background-color: rgb(183 28 28 / 100%);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 90%);
 }
 
 .tab .server-tab-badge.close-button {
