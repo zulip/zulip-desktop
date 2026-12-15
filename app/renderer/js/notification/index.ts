@@ -16,7 +16,16 @@ export function newNotification(
   options: NotificationOptions,
   dispatch: (type: string, eventInit: EventInit) => boolean,
 ): NotificationData {
-  const notification = new Notification(title, {...options, silent: true});
+  const lockedScreenTitle = ipcRenderer.sendSync(
+    "get-locked-screen-notification-title",
+  );
+  const notification =
+    lockedScreenTitle === null
+      ? new Notification(title, {...options, silent: true})
+      : new Notification(lockedScreenTitle, {
+          tag: options.tag ?? "",
+          silent: true,
+        });
   for (const type of ["click", "close", "error", "show"]) {
     notification.addEventListener(type, (event) => {
       if (type === "click") {

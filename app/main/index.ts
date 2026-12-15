@@ -277,6 +277,17 @@ function createMainWindow(): BrowserWindow {
       .getUserAgent();
   });
 
+  // Windows shows notifications on the lock screen, where anyone near
+  // the computer can read them, so hide who sent the message and what
+  // it says.
+  ipcMain.on("get-locked-screen-notification-title", (event) => {
+    event.returnValue =
+      process.platform === "win32" &&
+      powerMonitor.getSystemIdleState(1) === "locked"
+        ? t.__("New message")
+        : null;
+  });
+
   ipcMain.handle("get-server-settings", async (event, domain: string) =>
     _getServerSettings(domain, ses),
   );
