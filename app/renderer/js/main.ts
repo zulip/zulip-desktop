@@ -496,14 +496,6 @@ export class ServerManagerView {
     return tab instanceof ServerTab ? (await tab.webview).properties.url : "";
   }
 
-  displayInitialCharLogo(_$img: HTMLImageElement, index: number): void {
-    const tab = this.tabs[index];
-    if (tab instanceof ServerTab) {
-      tab.$icon.style.display = "none";
-      tab.$altIcon.style.display = "";
-    }
-  }
-
   sidebarHoverEvent(
     SidebarButton: HTMLButtonElement,
     SidebarTooltip: HTMLElement,

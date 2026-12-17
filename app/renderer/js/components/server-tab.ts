@@ -26,12 +26,12 @@ export default class ServerTab extends Tab {
     this.webview = webview;
     this.$el = generateNodeFromHtml(this.templateHtml());
     this.properties.$root.append(this.$el);
-    this.registerListeners();
     this.$name = this.$el.querySelector(".server-tooltip")!;
     this.$icon = this.$el.querySelector(".server-icons")!;
     this.$altIcon = this.$el.querySelector(".alt-icon")!;
     this.$badge = this.$el.querySelector(".server-tab-badge")!;
 
+    this.registerListeners();
     this.initIcon();
   }
 
@@ -56,14 +56,14 @@ export default class ServerTab extends Tab {
       icon === undefined ||
       icon === "" ||
       icon === defaultIcon ||
-      icon.endsWith("icon.png") ||
-      icon.endsWith("../renderer/img/icon.png")
+      icon === "../renderer/img/icon.png"
     );
   }
 
   getCharLogo(): string {
     const label = this.properties.label.trim();
-    return label === "" ? "Z" : label.charAt(0).toUpperCase();
+    const [firstChar] = [...label];
+    return firstChar === undefined ? "Z" : firstChar.toUpperCase();
   }
 
   initIcon(): void {
