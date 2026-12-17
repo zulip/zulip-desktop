@@ -54,9 +54,7 @@ export default class ServerTab extends Tab {
   isDefaultIcon(icon?: string): boolean {
     return (
       icon === undefined ||
-      icon === "" ||
-      icon === defaultIcon ||
-      icon === "../renderer/img/icon.png"
+      ["", defaultIcon, "../renderer/img/icon.png"].includes(icon)
     );
   }
 
